@@ -1,5 +1,3 @@
-import { kv as vercelKv } from '@vercel/kv'
-
 export type ReportType = 'daily' | 'weekly' | 'monthly'
 
 export interface Report {
@@ -10,69 +8,10 @@ export interface Report {
   createdAt: number
 }
 
-// In-memory fallback for local development without Vercel KV
+// Simple in-memory store — persists within the same serverless instance
+// For production persistence, connect Vercel KV or Upstash from dashboard
 const memoryStore = new Map<string, string>()
 const memorySortedSets = new Map<string, { score: number; member: string }[]>()
-
-const isKvAvailable = !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN)
-
-const kvAdapter = {
-  async set(key: string, value: string) {
-    if (isKvAvailable) {
-      await vercelKv.set(key, value)
-    } else {
-      memoryStore.set(key, value)
-    }
-  },
-  async get<T>(key: string): Promise<T | null> {
-    if (isKvAvailable) {
-      return vercelKv.get<T>(key)
-    }
-    const val = memoryStore.get(key)
-    return val !== undefined ? (val as unknown as T) : null
-  },
-  async del(key: string) {
-    if (isKvAvailable) {
-      await vercelKv.del(key)
-    } else {
-      memoryStore.delete(key)
-    }
-  },
-  async zadd(key: string, item: { score: number; member: string }) {
-    if (isKvAvailable) {
-      await vercelKv.zadd(key, item)
-    } else {
-      const set = memorySortedSets.get(key) || []
-      set.push(item)
-      set.sort((a, b) => a.score - b.score)
-      memorySortedSets.set(key, set)
-    }
-  },
-  async zrange(key: string, start: number, stop: number, opts?: { rev?: boolean }): Promise<string[]> {
-    if (isKvAvailable) {
-      return vercelKv.zrange(key, start, stop, opts)
-    }
-    const set = memorySortedSets.get(key) || []
-    const members = set.map(s => s.member)
-    if (opts?.rev) members.reverse()
-    if (stop === -1) return members.slice(start)
-    return members.slice(start, stop + 1)
-  },
-  async zcard(key: string): Promise<number> {
-    if (isKvAvailable) {
-      return vercelKv.zcard(key)
-    }
-    return (memorySortedSets.get(key) || []).length
-  },
-  async zrem(key: string, member: string) {
-    if (isKvAvailable) {
-      await vercelKv.zrem(key, member)
-    } else {
-      const set = memorySortedSets.get(key) || []
-      memorySortedSets.set(key, set.filter(s => s.member !== member))
-    }
-  },
-}
 
 export function generateId(): string {
   const now = new Date()
@@ -90,43 +29,45 @@ export async function createReport(type: ReportType, content: string): Promise<R
     type,
     createdAt: Date.now(),
   }
-  await kvAdapter.set(`report:${type}:${id}`, JSON.stringify(report))
-  await kvAdapter.zadd(`reports:${type}`, { score: report.createdAt, member: id })
+  memoryStore.set(`report:${type}:${id}`, JSON.stringify(report))
+  const set = memorySortedSets.get(`reports:${type}`) || []
+  set.push({ score: report.createdAt, member: id })
+  set.sort((a, b) => b.score - a.score)
+  memorySortedSets.set(`reports:${type}`, set)
   return report
 }
 
 export async function getReport(type: ReportType, id: string): Promise<Report | null> {
-  const data = await kvAdapter.get<string>(`report:${type}:${id}`)
+  const data = memoryStore.get(`report:${type}:${id}`)
   if (!data) return null
-  return typeof data === 'string' ? JSON.parse(data) : data as unknown as Report
+  return JSON.parse(data)
 }
 
 export async function getReports(type: ReportType): Promise<Report[]> {
-  const ids = await kvAdapter.zrange(`reports:${type}`, 0, -1, { rev: true })
-  if (!ids || ids.length === 0) return []
+  const set = memorySortedSets.get(`reports:${type}`) || []
   const reports: Report[] = []
-  for (const id of ids) {
-    const report = await getReport(type, id as string)
+  for (const { member: id } of set) {
+    const report = await getReport(type, id)
     if (report) reports.push(report)
   }
   return reports
 }
 
 export async function getReportCount(type: ReportType): Promise<number> {
-  const count = await kvAdapter.zcard(`reports:${type}`)
-  return count || 0
+  return (memorySortedSets.get(`reports:${type}`) || []).length
 }
 
 export async function updateReport(type: ReportType, id: string, content: string): Promise<Report | null> {
   const report = await getReport(type, id)
   if (!report) return null
   report.content = content
-  await kvAdapter.set(`report:${type}:${id}`, JSON.stringify(report))
+  memoryStore.set(`report:${type}:${id}`, JSON.stringify(report))
   return report
 }
 
 export async function deleteReport(type: ReportType, id: string): Promise<boolean> {
-  await kvAdapter.del(`report:${type}:${id}`)
-  await kvAdapter.zrem(`reports:${type}`, id)
+  memoryStore.delete(`report:${type}:${id}`)
+  const set = memorySortedSets.get(`reports:${type}`) || []
+  memorySortedSets.set(`reports:${type}`, set.filter(s => s.member !== id))
   return true
 }
