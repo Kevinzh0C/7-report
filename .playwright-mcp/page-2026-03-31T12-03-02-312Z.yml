@@ -1,0 +1,42 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]: ray的报告
+      - generic [ref=e5]: 2026-03-31
+    - main [ref=e6]:
+      - generic [ref=e7]: Ray's Personal Report
+      - generic [ref=e8]: 我的报告
+      - generic [ref=e9]: 选择栏目，查看或上传报告
+      - generic [ref=e10]:
+        - link "📅 日报 每日工作记录 · Daily Report 6 篇报告 ›" [ref=e11] [cursor=pointer]:
+          - /url: /daily
+          - generic [ref=e12]: 📅
+          - generic [ref=e13]:
+            - generic [ref=e14]: 日报
+            - generic [ref=e15]: 每日工作记录 · Daily Report
+          - generic [ref=e16]:
+            - generic [ref=e17]: "6"
+            - generic [ref=e18]: 篇报告
+            - generic [ref=e19]: ›
+        - link "📊 周报 每周工作总结 · Weekly Report 0 篇报告 ›" [ref=e20] [cursor=pointer]:
+          - /url: /weekly
+          - generic [ref=e21]: 📊
+          - generic [ref=e22]:
+            - generic [ref=e23]: 周报
+            - generic [ref=e24]: 每周工作总结 · Weekly Report
+          - generic [ref=e25]:
+            - generic [ref=e26]: "0"
+            - generic [ref=e27]: 篇报告
+            - generic [ref=e28]: ›
+        - link "📈 月报 每月复盘总结 · Monthly Report 0 篇报告 ›" [ref=e29] [cursor=pointer]:
+          - /url: /monthly
+          - generic [ref=e30]: 📈
+          - generic [ref=e31]:
+            - generic [ref=e32]: 月报
+            - generic [ref=e33]: 每月复盘总结 · Monthly Report
+          - generic [ref=e34]:
+            - generic [ref=e35]: "0"
+            - generic [ref=e36]: 篇报告
+            - generic [ref=e37]: ›
+    - contentinfo [ref=e38]: 共 6 篇报告 · 最近更新 2026-03-31
+  - alert [ref=e39]

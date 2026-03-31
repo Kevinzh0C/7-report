@@ -1,0 +1,12 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - link "‹ 返回" [ref=e4] [cursor=pointer]:
+        - /url: /
+      - generic [ref=e5]: 月报
+      - link "+ 新建" [ref=e6] [cursor=pointer]:
+        - /url: /monthly/new
+    - generic [ref=e8]:
+      - text: 还没有月报
+      - text: 点击右上角「+ 新建」开始记录
+  - alert [ref=e9]

@@ -1,0 +1,52 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - link "‹ 返回" [ref=e4] [cursor=pointer]:
+        - /url: /
+      - generic [ref=e5]: 日报
+      - link "+ 新建" [ref=e6] [cursor=pointer]:
+        - /url: /daily/new
+    - generic [ref=e8]:
+      - link "2026-03-31 每日日报 · 2026-03-31 ... 📝 文字 ›" [ref=e9] [cursor=pointer]:
+        - /url: /daily/2026-03-31-1774958203108
+        - generic [ref=e10]: 2026-03-31
+        - generic [ref=e11]:
+          - generic [ref=e12]: 每日日报 · 2026-03-31 ...
+          - generic [ref=e14]: 📝 文字
+        - generic [ref=e15]: ›
+      - link "2026-03-30 今天验证了什么 → 假设：OpenClaw 配置方案可以快速复制给团队成员 → 结果：带 Ethan... 📝 文字 ›" [ref=e16] [cursor=pointer]:
+        - /url: /daily/2026-03-30-1774869614108
+        - generic [ref=e17]: 2026-03-30
+        - generic [ref=e18]:
+          - generic [ref=e19]: 今天验证了什么 → 假设：OpenClaw 配置方案可以快速复制给团队成员 → 结果：带 Ethan...
+          - generic [ref=e21]: 📝 文字
+        - generic [ref=e22]: ›
+      - link "2026-03-29 今天验证了什么假设？ 把 Claude Code + OpenClaw 的部署流程写成一份完整手册，... 📝 文字 ›" [ref=e23] [cursor=pointer]:
+        - /url: /daily/2026-03-29-1774788172417
+        - generic [ref=e24]: 2026-03-29
+        - generic [ref=e25]:
+          - generic [ref=e26]: 今天验证了什么假设？ 把 Claude Code + OpenClaw 的部署流程写成一份完整手册，...
+          - generic [ref=e28]: 📝 文字
+        - generic [ref=e29]: ›
+      - link "2026-03-28 今天验证了什么 → 假设：OpenClaw Skill配置可以系统化、结构化地覆盖不同用户类型 → ... 📝 文字 ›" [ref=e30] [cursor=pointer]:
+        - /url: /daily/2026-03-28-1774704053217
+        - generic [ref=e31]: 2026-03-28
+        - generic [ref=e32]:
+          - generic [ref=e33]: 今天验证了什么 → 假设：OpenClaw Skill配置可以系统化、结构化地覆盖不同用户类型 → ...
+          - generic [ref=e35]: 📝 文字
+        - generic [ref=e36]: ›
+      - link "2026-03-27 今天验证了什么 → 假设：OpenClaw 可以作为 AI 金融专精人员的核心工作台 → 结果：完成... 📝 文字 ›" [ref=e37] [cursor=pointer]:
+        - /url: /daily/2026-03-27-1774617529402
+        - generic [ref=e38]: 2026-03-27
+        - generic [ref=e39]:
+          - generic [ref=e40]: 今天验证了什么 → 假设：OpenClaw 可以作为 AI 金融专精人员的核心工作台 → 结果：完成...
+          - generic [ref=e42]: 📝 文字
+        - generic [ref=e43]: ›
+      - link "2026-03-26 今天验证了什么假设？ 假设跟踪网站内部可跑通 → 验证成立，无重大bug。 结果是什么？ 内部上线... 📝 文字 ›" [ref=e44] [cursor=pointer]:
+        - /url: /daily/2026-03-26-1774582177746
+        - generic [ref=e45]: 2026-03-26
+        - generic [ref=e46]:
+          - generic [ref=e47]: 今天验证了什么假设？ 假设跟踪网站内部可跑通 → 验证成立，无重大bug。 结果是什么？ 内部上线...
+          - generic [ref=e49]: 📝 文字
+        - generic [ref=e50]: ›
+  - alert [ref=e51]
