@@ -3,13 +3,13 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Report } from '@/lib/kv'
+import { Report, ReportType, updateReport, deleteReport } from '@/lib/storage'
 import { REPORT_CONFIG } from '@/lib/config'
 import PasswordModal from './PasswordModal'
 
 interface ReportDetailProps {
   report: Report
-  type: 'daily' | 'weekly' | 'monthly'
+  type: ReportType
 }
 
 export default function ReportDetail({ report, type }: ReportDetailProps) {
@@ -32,36 +32,24 @@ export default function ReportDetail({ report, type }: ReportDetailProps) {
     setIsEditing(true)
   }
 
-  const handleSave = async () => {
+  const handleSave = () => {
     setSaving(true)
-    const res = await fetch('/api/reports', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, id: report.id, content, password: '1709' }),
-    })
-    if (res.ok) {
-      setIsEditing(false)
-      router.refresh()
-    }
+    updateReport(type, report.id, content)
+    setIsEditing(false)
     setSaving(false)
+    router.push(`/${type}/${report.id}`)
+    router.refresh()
   }
 
-  const handleDelete = async (password: string) => {
+  const handleDelete = (password: string) => {
     if (password !== '1709') {
       setModalError('密码错误')
       return
     }
-    const res = await fetch('/api/reports', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, id: report.id, password }),
-    })
-    if (res.ok) {
-      router.push(`/${type}`)
-      router.refresh()
-    }
+    deleteReport(type, report.id)
     setShowDeleteModal(false)
     setModalError('')
+    router.push(`/${type}`)
   }
 
   return (

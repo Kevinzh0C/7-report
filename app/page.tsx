@@ -1,12 +1,20 @@
+'use client'
+
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { getReportCount, ReportType } from '@/lib/kv'
+import { ReportType, getReportCount, getAllReportCount } from '@/lib/storage'
 import { REPORT_CONFIG } from '@/lib/config'
 
-export const dynamic = 'force-dynamic'
+const TYPES: ReportType[] = ['daily', 'weekly', 'monthly']
 
-export default async function HomePage() {
-  const types: ReportType[] = ['daily', 'weekly', 'monthly']
-  const counts = await Promise.all(types.map(t => getReportCount(t)))
+export default function HomePage() {
+  const [counts, setCounts] = useState<number[]>([0, 0, 0])
+  const [total, setTotal] = useState(0)
+
+  useEffect(() => {
+    setCounts(TYPES.map(t => getReportCount(t)))
+    setTotal(getAllReportCount())
+  }, [])
 
   return (
     <main className="min-h-screen bg-white">
@@ -17,7 +25,7 @@ export default async function HomePage() {
         </div>
 
         <div className="space-y-4">
-          {types.map((type, i) => {
+          {TYPES.map((type, i) => {
             const config = REPORT_CONFIG[type]
             return (
               <Link
@@ -44,7 +52,7 @@ export default async function HomePage() {
         </div>
 
         <div className="text-center mt-12 text-gray-400 text-sm">
-          共 {counts.reduce((a, b) => a + b, 0)} 篇报告
+          共 {total} 篇报告
         </div>
       </div>
     </main>

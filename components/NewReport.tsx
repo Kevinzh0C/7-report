@@ -4,33 +4,30 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { REPORT_CONFIG } from '@/lib/config'
+import { createReport, ReportType } from '@/lib/storage'
 
 interface NewReportProps {
-  type: 'daily' | 'weekly' | 'monthly'
+  type: ReportType
+}
+
+function getTodayStr() {
+  const d = new Date()
+  return d.toISOString().split('T')[0]
 }
 
 export default function NewReport({ type }: NewReportProps) {
   const router = useRouter()
   const config = REPORT_CONFIG[type]
   const [content, setContent] = useState('')
+  const [date, setDate] = useState(getTodayStr())
   const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!content.trim()) return
+    if (!content.trim() || !date) return
     setSubmitting(true)
-
-    const res = await fetch('/api/reports', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, content }),
-    })
-
-    if (res.ok) {
-      router.push(`/${type}`)
-      router.refresh()
-    }
-    setSubmitting(false)
+    createReport(type, content.trim(), date)
+    router.push(`/${type}`)
   }
 
   return (
@@ -48,6 +45,16 @@ export default function NewReport({ type }: NewReportProps) {
 
         <form onSubmit={handleSubmit}>
           <div className="border border-gray-200 rounded-xl p-6">
+            <div className="mb-4">
+              <label className="block text-sm text-gray-500 mb-1">日期</label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}

@@ -1,16 +1,23 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Report } from '@/lib/kv'
+import { Report, ReportType, getReports } from '@/lib/storage'
 import { REPORT_CONFIG } from '@/lib/config'
 
 interface ReportListProps {
-  type: 'daily' | 'weekly' | 'monthly'
-  reports: Report[]
+  type: ReportType
 }
 
-export default function ReportList({ type, reports }: ReportListProps) {
+export default function ReportList({ type }: ReportListProps) {
   const config = REPORT_CONFIG[type]
+  const [reports, setReports] = useState<Report[]>([])
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    setReports(getReports(type))
+    setLoaded(true)
+  }, [type])
 
   return (
     <main className="min-h-screen bg-white">
@@ -34,7 +41,11 @@ export default function ReportList({ type, reports }: ReportListProps) {
           {config.subtitle} / {config.englishLabel}
         </p>
 
-        {reports.length === 0 ? (
+        {!loaded ? (
+          <div className="text-center py-20">
+            <p className="text-gray-400">加载中...</p>
+          </div>
+        ) : reports.length === 0 ? (
           <div className="text-center py-20">
             <p className="text-gray-400 text-lg">{config.emptyText}</p>
             <p className="text-gray-300 text-sm mt-2">点击右上角「+ 新建」创建第一篇</p>

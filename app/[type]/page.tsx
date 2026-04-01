@@ -1,14 +1,16 @@
-import { notFound } from 'next/navigation'
-import { getReports, ReportType } from '@/lib/kv'
-import ReportList from '@/components/ReportList'
+'use client'
 
-export const dynamic = 'force-dynamic'
+import { useParams, notFound } from 'next/navigation'
+import { ReportType } from '@/lib/storage'
+import ReportList from '@/components/ReportList'
 
 const VALID_TYPES = ['daily', 'weekly', 'monthly']
 
-export default async function TypePage({ params }: { params: { type: string } }) {
-  if (!VALID_TYPES.includes(params.type)) notFound()
-  const type = params.type as ReportType
-  const reports = await getReports(type)
-  return <ReportList type={type} reports={reports} />
+export default function TypePage() {
+  const params = useParams()
+  const type = params.type as string
+
+  if (!VALID_TYPES.includes(type)) notFound()
+
+  return <ReportList type={type as ReportType} />
 }

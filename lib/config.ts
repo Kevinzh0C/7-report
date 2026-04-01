@@ -1,4 +1,4 @@
-import { ReportType } from './kv'
+import { ReportType } from './storage'
 
 export const REPORT_CONFIG: Record<ReportType, {
   icon: string
