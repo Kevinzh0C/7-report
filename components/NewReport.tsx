@@ -27,7 +27,7 @@ export default function NewReport({ type }: NewReportProps) {
     if (!content.trim() || !date) return
     setSubmitting(true)
     createReport(type, content.trim(), date)
-    router.push(`/${type}`)
+    window.location.href = `/${type}`
   }
 
   return (

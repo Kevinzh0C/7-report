@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Report, ReportType, updateReport, deleteReport } from '@/lib/storage'
 import { REPORT_CONFIG } from '@/lib/config'
+import { getWeekday } from '@/lib/utils'
 import PasswordModal from './PasswordModal'
 
 interface ReportDetailProps {
@@ -21,6 +22,8 @@ export default function ReportDetail({ report, type }: ReportDetailProps) {
   const [showEditModal, setShowEditModal] = useState(false)
   const [modalError, setModalError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  const weekday = getWeekday(report.date)
 
   const handleEditAuth = (password: string) => {
     if (password !== '1709') {
@@ -49,7 +52,7 @@ export default function ReportDetail({ report, type }: ReportDetailProps) {
     deleteReport(type, report.id)
     setShowDeleteModal(false)
     setModalError('')
-    router.push(`/${type}`)
+    window.location.href = `/${type}`
   }
 
   return (
@@ -66,10 +69,10 @@ export default function ReportDetail({ report, type }: ReportDetailProps) {
         </div>
 
         <div className="border border-gray-200 rounded-xl p-6">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-2">
             <div>
-              <span className="text-gray-400 text-sm">{report.date}</span>
-              <span className="text-xs text-gray-300 ml-2">📝 文字</span>
+              <p className="text-lg font-medium text-gray-800">{report.date} {weekday}</p>
+              <p className="text-sm text-gray-400 mt-0.5">{config.subtitle} · {report.date}</p>
             </div>
             <div className="flex gap-2">
               {!isEditing && (
@@ -91,34 +94,36 @@ export default function ReportDetail({ report, type }: ReportDetailProps) {
             </div>
           </div>
 
-          {isEditing ? (
-            <div>
-              <textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg p-4 min-h-[300px] focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
-              />
-              <div className="flex gap-3 mt-4">
-                <button
-                  onClick={() => { setIsEditing(false); setContent(report.content) }}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50"
-                >
-                  取消
-                </button>
-                <button
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-                >
-                  {saving ? '保存中...' : '保存'}
-                </button>
+          <div className="border-t border-gray-100 mt-3 pt-4">
+            {isEditing ? (
+              <div>
+                <textarea
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg p-4 min-h-[300px] focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                />
+                <div className="flex gap-3 mt-4">
+                  <button
+                    onClick={() => { setIsEditing(false); setContent(report.content) }}
+                    className="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50"
+                  >
+                    取消
+                  </button>
+                  <button
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {saving ? '保存中...' : '保存'}
+                  </button>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="whitespace-pre-wrap text-gray-700 leading-relaxed">
-              {report.content}
-            </div>
-          )}
+            ) : (
+              <div className="whitespace-pre-wrap text-gray-700 leading-relaxed">
+                {report.content}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

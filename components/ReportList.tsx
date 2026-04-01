@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Report, ReportType, getReports } from '@/lib/storage'
 import { REPORT_CONFIG } from '@/lib/config'
+import { getDayNumber, getWeekday } from '@/lib/utils'
 
 interface ReportListProps {
   type: ReportType
@@ -58,10 +59,16 @@ export default function ReportList({ type }: ReportListProps) {
                 href={`/${type}/${report.id}`}
                 className="block border border-gray-200 rounded-xl p-4 hover:shadow-md hover:border-gray-300 transition-all"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="flex-shrink-0 w-16 text-center">
+                    <div className="text-3xl font-bold text-blue-600 leading-tight">
+                      {getDayNumber(report.date)}
+                    </div>
+                    <div className="text-xs text-gray-400 mt-0.5">{report.date}</div>
+                    <div className="text-xs text-gray-400">{getWeekday(report.date)}</div>
+                  </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-gray-400 text-sm">{report.date}</span>
                       <span className="text-xs text-gray-300">📝 文字</span>
                     </div>
                     <p className="text-gray-700 truncate">
